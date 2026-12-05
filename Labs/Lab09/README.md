@@ -1,146 +1,162 @@
 <div align="center">
 
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![Ubuntu](https://img.shields.io/badge/Ubuntu-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
+![Linux](https://img.shields.io/badge/Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black)
+![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
+![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)
+![VMware](https://img.shields.io/badge/VMware-607078?style=for-the-badge&logo=vmware&logoColor=white)
+
 # 🐳 Lab 09: Docker Volumes and Data Persistence
 
-**Course:** DevOps (CS-649 Cloud DevOps) · **Instructor:** Sir Waqas Saleem · **Section:** A
+![Status](https://img.shields.io/badge/Status-Completed-brightgreen?style=flat-square)
+![Tasks](https://img.shields.io/badge/Tasks-6%2F6-blue?style=flat-square)
+![Screenshots](https://img.shields.io/badge/Screenshots-13-orange?style=flat-square)
+![Course](https://img.shields.io/badge/Course-DevOps%20CS--649-purple?style=flat-square)
 
-| Student | Registration No. | GitHub | Repository Path |
-|---|---|---|---|
-| Kiran Siddique | 2023-BCS-052 | KiranSiddique | `DevOps/Labs/Lab09/` |
+**Student:** Kiran Siddique · **Reg No.:** 2023-BCS-052 · **GitHub:** KiranSiddique · **Instructor:** Sir Waqas Saleem · **Section:** A
 
 </div>
 
 ---
 
-## 📌 Table of Contents
+## 🗺️ Table of Contents
 
-1. [Overview](#-overview)
-2. [Environment](#-environment)
-3. [Concepts Learned](#-concepts-learned)
-4. [Tools and Commands Used](#-tools-and-commands-used)
-5. [Task-by-Task Walkthrough](#-task-by-task-walkthrough)
-6. [Errors Faced and Solutions](#-errors-faced-and-solutions)
-7. [Key Takeaways](#-key-takeaways)
-8. [Folder Structure](#-folder-structure)
+- [🎯 Overview](#-overview)
+- [🧰 Tools and Technologies](#-tools-and-technologies)
+- [🧠 Concepts Learned](#-concepts-learned)
+- [📸 Task-by-Task Walkthrough](#-task-by-task-walkthrough)
+- [🐞 Errors Faced and Solutions](#-errors-faced-and-solutions)
+- [💡 Key Takeaways](#-key-takeaways)
+- [📁 Folder Structure](#-folder-structure)
 
 ---
 
 ## 🎯 Overview
 
-This lab shows how Docker keeps data **outside** a container's writable layer, so data survives when containers stop, are removed, or are replaced. I worked through six tasks:
+This lab shows how Docker keeps data **outside** a container, so it survives when containers stop, are removed, or are replaced.
 
-| Task | Topic | Result |
-|---|---|---|
-| 1 | Declare a volume with `VOLUME`, share it with `--volumes-from` | ✅ Completed |
-| 2 | Anonymous volume created at runtime with `-v /data` | ✅ Completed |
-| 3 | Bind mount: host folder `~/host` shared with a container | ✅ Completed |
-| 4 | Named volume `shared-data` shared between temporary containers | ✅ Completed |
-| 5 | MongoDB data kept in `mongo-data` after replacing the container | ✅ Completed |
-| 6 | Inspect volume files, check dependencies, remove and prune volumes | ✅ Completed |
+**Progress:** `██████████████████████` **100%** (6 of 6 tasks)
+
+| Task | Topic | Status |
+|:---:|---|:---:|
+| 1 | Volume declared with `VOLUME`, shared with `--volumes-from` | ✅ Done |
+| 2 | Anonymous volume created at runtime with `-v /data` | ✅ Done |
+| 3 | Bind mount: host folder `~/host` shared with a container | ✅ Done |
+| 4 | Named volume `shared-data` shared by temporary containers | ✅ Done |
+| 5 | MongoDB data kept in `mongo-data` after replacing the container | ✅ Done |
+| 6 | Inspect volume files, check dependencies, remove and prune | ✅ Done |
 
 ---
 
-## 🖥️ Environment
+## 🧰 Tools and Technologies
 
-| Item | Value |
-|---|---|
-| Server | Ubuntu server (accessed over SSH from Windows) |
-| User | `kiransiddique` |
-| Hostname | `ubuntu` |
-| IP address | `192.168.232.131` |
-| Working directory | `~/DevOps/Labs/Lab09/task1` |
-| Images used | `ubuntu`, `volume-demo` (built by me), `mongo` |
+Each tool below is linked to the task where I used it.
+
+| Tool / Technology | What it is | How I used it | Task |
+|---|---|---|:---:|
+| ![Docker](https://img.shields.io/badge/-Docker-2496ED?logo=docker&logoColor=white) | Container platform | Built and ran containers, created volumes, bind mounts | 1 to 6 |
+| ![Ubuntu](https://img.shields.io/badge/-Ubuntu-E95420?logo=ubuntu&logoColor=white) | Linux distribution | Base image in the Dockerfile and the host server | 1 to 6 |
+| ![MongoDB](https://img.shields.io/badge/-MongoDB-47A248?logo=mongodb&logoColor=white) | NoSQL database | Stored a document in the `mongo-data` volume | 5 |
+| ![mongosh](https://img.shields.io/badge/-mongosh-13AA52?logo=mongodb&logoColor=white) | MongoDB shell | Inserted and queried documents with `docker exec` | 5 |
+| ![Linux](https://img.shields.io/badge/-Linux-FCC624?logo=linux&logoColor=black) | Operating system | Commands like `ls`, `cat`, `mkdir`, `touch`, `sudo` | 1 to 6 |
+| ![Bash](https://img.shields.io/badge/-Bash-4EAA25?logo=gnubash&logoColor=white) | Command shell | Ran all commands and `sh -c` inside containers | 1 to 6 |
+| ![nano](https://img.shields.io/badge/-nano-4D4D4D?logo=gnu&logoColor=white) | Text editor | Wrote the Task 1 Dockerfile | 1 |
+| ![SSH](https://img.shields.io/badge/-SSH-000000?logo=openssh&logoColor=white) | Secure remote login | Connected from Windows to the Ubuntu server | Setup |
+| ![VMware](https://img.shields.io/badge/-VMware-607078?logo=vmware&logoColor=white) | Virtualization | Ran the Ubuntu VM in VMware Workstation | Setup |
+| ![Git](https://img.shields.io/badge/-Git-F05032?logo=git&logoColor=white) | Version control | Tracked the lab files | Submission |
+| ![GitHub](https://img.shields.io/badge/-GitHub-181717?logo=github&logoColor=white) | Code hosting | Uploaded the `Labs/Lab09` folder to the `DevOps` repo | Submission |
+| ![Docker Hub](https://img.shields.io/badge/-Docker%20Hub-2496ED?logo=docker&logoColor=white) | Image registry | Pulled `ubuntu` and `mongo` images | 1, 5 |
+
+### 🔧 Docker features used
+
+| Feature | Command or option | Purpose |
+|---|---|---|
+| 📦 Volume declaration | `VOLUME ["/myvolume1"]` | Declares a data path in the Dockerfile |
+| 🔗 Shared volumes | `--volumes-from` | Gives a new container another container's volumes |
+| 🏷️ Named volume | `-v shared-data:/data` | Volume with a name you choose |
+| 🧾 Anonymous volume | `-v /data` | Volume with a generated name |
+| 🪞 Bind mount | `-v ~/host:/data` | Maps a host folder into a container |
+| 🧹 Auto-remove | `--rm` | Deletes a container after its command finishes |
+| 🌐 Port publishing | `-p 27017:27017` | Makes a container port reachable from the host |
+| 🔍 Inspect | `docker inspect --format` | Shows mount details as JSON |
+| 🔎 Filter | `docker ps -a --filter volume=` | Finds containers that use a volume |
+| 🗑️ Prune | `docker volume prune` | Removes unused anonymous volumes |
 
 ---
 
 ## 🧠 Concepts Learned
 
 <details open>
-<summary><b>1. Why volumes exist</b></summary>
+<summary><b>🟦 1. Why volumes exist</b></summary>
 
-A container's filesystem is temporary. When a container is removed, anything written to its writable layer is lost. A **volume** is storage managed by Docker that lives outside the container, so the data stays available.
+A container's filesystem is temporary. Anything written to its writable layer is lost when the container is removed. A **volume** is storage managed by Docker outside the container, so the data stays available.
 
 </details>
 
 <details open>
-<summary><b>2. Three ways to attach storage</b></summary>
+<summary><b>🟩 2. Three ways to attach storage</b></summary>
 
-| Type | Example | Who manages it | Used in |
+| Type | Example | Managed by | Used in |
 |---|---|---|---|
-| **Anonymous volume** | `-v /data` | Docker, with a generated name | Task 1, Task 2 |
-| **Named volume** | `-v shared-data:/data` | Docker, with a name you choose | Task 4, Task 5 |
-| **Bind mount** | `-v ~/host:/data` | You, a folder on the host | Task 3 |
+| 🟣 **Anonymous volume** | `-v /data` | Docker (generated name) | Tasks 1, 2 |
+| 🟢 **Named volume** | `-v shared-data:/data` | Docker (your name) | Tasks 4, 5 |
+| 🟠 **Bind mount** | `-v ~/host:/data` | You (a host folder) | Task 3 |
 
 </details>
 
 <details open>
-<summary><b>3. Sharing a volume between containers</b></summary>
+<summary><b>🟨 3. Sharing a volume between containers</b></summary>
 
-`--volumes-from container1` gives a new container the same volumes as `container1`. The second container can read the data even after the first one has stopped. Volumes are not tied to a running container.
-
-</details>
-
-<details open>
-<summary><b>4. Declaring a volume in a Dockerfile</b></summary>
-
-The `VOLUME` instruction tells Docker that a path is meant to hold data. When a container starts from the image, Docker creates a volume at that path. My Dockerfile declared `VOLUME ["/myvolume1"]`.
+`--volumes-from container1` gives a new container the same volumes as `container1`. The second container read `myfile` even after the first had stopped. Volumes are not tied to a running container.
 
 </details>
 
 <details open>
-<summary><b>5. Temporary containers with <code>--rm</code></b></summary>
+<summary><b>🟥 4. Declaring a volume in a Dockerfile</b></summary>
 
-`--rm` removes a container as soon as its command finishes. In Task 4 this kept the containers clean, while the named volume `shared-data` stayed in place.
-
-</details>
-
-<details open>
-<summary><b>6. Databases and persistence</b></summary>
-
-A MongoDB container stores its database files in `/data/db`. Mounting a named volume there means the data lives in the volume, not in the container. I removed the MongoDB container, started a new one on the same volume, and the document was still there.
+`VOLUME` tells Docker that a path is meant to hold data. When a container starts from the image, Docker creates a volume at that path. My Dockerfile declared `/myvolume1`.
 
 </details>
 
 <details open>
-<summary><b>7. Cleaning up safely</b></summary>
+<summary><b>🟪 5. Temporary containers with <code>--rm</code></b></summary>
 
-- `docker ps -a --filter volume=NAME` shows which containers still use a volume. Check this before removing it.
-- `docker volume ls --filter dangling=true` lists volumes that no container references.
-- `docker volume prune` removes unused **anonymous** volumes only, and it asks for confirmation.
+`--rm` deletes a container when its command finishes. In Task 4 this kept things clean, while the named volume `shared-data` stayed.
 
 </details>
 
----
+<details open>
+<summary><b>🟫 6. Databases and persistence</b></summary>
 
-## 🛠️ Tools and Commands Used
+MongoDB stores its files in `/data/db`. Mounting a named volume there keeps the data outside the container. After I removed the container and started `mongodb-new` on the same volume, the document was still there.
 
-| Category | Tools and commands |
-|---|---|
-| **Docker CLI** | `docker build`, `run`, `exec`, `inspect`, `ps`, `stop`, `rm`, `rename`, `volume create`, `volume inspect`, `volume ls`, `volume rm`, `volume prune` |
-| **Docker options** | `-it`, `-d`, `--name`, `-v`, `--volumes-from`, `--rm`, `-p`, `--filter`, `--format` |
-| **Images** | `ubuntu`, `mongo`, `volume-demo` (built from my Dockerfile) |
-| **MongoDB** | `mongosh` (run inside the container with `docker exec`) |
-| **Linux** | `cd`, `mkdir`, `ls`, `cat`, `echo`, `touch`, `sudo ls /var/lib/docker/volumes` |
-| **Editor** | `nano` (to write the Dockerfile) |
-| **Remote access** | SSH from a Windows terminal to the Ubuntu VM in VMware Workstation |
-| **Version control** | Git and GitHub (repository `DevOps`, folder `Labs/Lab09`) |
+</details>
+
+<details open>
+<summary><b>⬛ 7. Cleaning up safely</b></summary>
+
+- `docker ps -a --filter volume=NAME` shows which containers still use a volume.
+- `docker volume ls --filter dangling=true` lists volumes no container references.
+- `docker volume prune` removes unused **anonymous** volumes only, after asking for confirmation.
+
+</details>
 
 ---
 
 ## 📸 Task-by-Task Walkthrough
 
-### Task 1: Share a Docker Volume Between Containers
+### 🟦 Task 1: Share a Docker Volume Between Containers
 
-**What I did:** Wrote a Dockerfile that declares `/myvolume1` as a volume, built the image `volume-demo`, wrote `Data` into `myfile` from `container1`, inspected its mount, and read the same file from `container2`.
+**What I did:** Wrote a Dockerfile that declares `/myvolume1`, built `volume-demo`, wrote `Data` to `myfile` from `container1`, inspected its mount, and read the file from `container2`.
 
-**Dockerfile:**
 ```dockerfile
 FROM ubuntu
 VOLUME ["/myvolume1"]
 CMD ["/bin/bash"]
 ```
 
-**Key commands:**
 ```bash
 docker build -t volume-demo .
 docker run -it --name container1 volume-demo /bin/bash
@@ -148,40 +164,36 @@ docker inspect container1 --format '{{json .Mounts}}'
 docker run -it --name container2 --volumes-from container1 ubuntu /bin/bash
 ```
 
-**What the output proved:** The `Mounts` JSON showed `"Type":"volume"`, `"Destination":"/myvolume1"`, and a host `Source` path. `container2` printed `Data` after `container1` had stopped.
-
-| Image build | Container 1 writes data |
+| 🔨 Image build | ✍️ Container 1 writes |
 |---|---|
 | [![Build](screenshots/task1_image_build.png)](screenshots/task1_image_build.png) | [![Write](screenshots/task1_container1_write.png)](screenshots/task1_container1_write.png) |
 
-| Volume inspect | Container 2 reads data |
+| 🔍 Volume inspect | 📖 Container 2 reads |
 |---|---|
 | [![Inspect](screenshots/task1_volume_inspect.png)](screenshots/task1_volume_inspect.png) | [![Read](screenshots/task1_container2_read.png)](screenshots/task1_container2_read.png) |
 
-> 💡 Click any screenshot to open it at full size.
+> 💡 Click any screenshot to open it full size.
 
 ---
 
-### Task 2: Create and Reuse an Anonymous Volume
+### 🟩 Task 2: Anonymous Volume
 
-**What I did:** Started a container named `anonymous` with `-v /data`, which created an anonymous volume at `/data`. I wrote `anonymous.txt` there, then `container3` read the file through `--volumes-from anonymous`.
+**What I did:** Created `anonymous` with `-v /data`, wrote `anonymous.txt`, and read it from `container3` with `--volumes-from`.
 
-**Key commands:**
 ```bash
 docker run -it --name anonymous -v /data --privileged ubuntu /bin/bash
 docker run -it --name container3 --volumes-from anonymous ubuntu /bin/bash
-cat /data/anonymous.txt        # Anonymous
+cat /data/anonymous.txt   # Anonymous
 ```
 
 [![Anonymous volume](screenshots/task2_anonymous_volume.png)](screenshots/task2_anonymous_volume.png)
 
 ---
 
-### Task 3: Share Host Files with a Bind Mount
+### 🟧 Task 3: Bind Mount
 
-**What I did:** Created `~/host` on the Ubuntu host and mounted it at `/data` inside the container `hc`. A file created inside the container appeared on the host.
+**What I did:** Mounted the host folder `~/host` at `/data` in container `hc`. The file created inside the container appeared on the host.
 
-**Key commands:**
 ```bash
 mkdir -p ~/host
 docker run -it --name hc -v ~/host:/data --privileged ubuntu /bin/bash
@@ -190,17 +202,14 @@ ls ~/host
 cat ~/host/test.txt
 ```
 
-**Result:** `test.txt` and `Test Data` appeared on the host.
-
 [![Bind mount](screenshots/task3_bind_mount.png)](screenshots/task3_bind_mount.png)
 
 ---
 
-### Task 4: Share Data Using a Named Volume
+### 🟨 Task 4: Named Volume
 
-**What I did:** Created the named volume `shared-data`. One temporary container wrote `hello` into `message.txt`, and a second temporary container read it. Both used `--rm`, so they were removed after running, but the volume remained.
+**What I did:** Created `shared-data`. One temporary container wrote `hello`, and another read it. Both used `--rm`, but the volume stayed.
 
-**Key commands:**
 ```bash
 docker volume create shared-data
 docker run --rm -v shared-data:/data ubuntu sh -c 'echo hello > /data/message.txt'
@@ -211,11 +220,10 @@ docker run --rm -v shared-data:/data ubuntu cat /data/message.txt   # hello
 
 ---
 
-### Task 5: Persist MongoDB Data Across Containers
+### 🟩 Task 5: MongoDB Persistence
 
-**What I did:** Ran MongoDB with the named volume `mongo-data` mounted at `/data/db`, inserted a document, removed the container, started `mongodb-new` on the same volume, and queried the document.
+**What I did:** Ran MongoDB with `mongo-data` at `/data/db`, inserted a document, removed the container, started `mongodb-new` on the same volume, and queried the document.
 
-**Key commands:**
 ```bash
 docker rename mongodb mongodb-lab8-old
 docker run -d --name mongodb -v mongo-data:/data/db -p 27017:27017 mongo
@@ -225,35 +233,32 @@ docker run -d --name mongodb-new -v mongo-data:/data/db mongo
 docker exec mongodb-new mongosh --quiet --eval 'db.demo.find().toArray()'
 ```
 
-**Result:** The query returned `{ course: 'Docker' }`, so the data survived the container replacement.
+**Result:** `{ course: 'Docker' }` came back, so the data survived.
 
-| Insert | Persistence check |
+| 📥 Insert | ♻️ Persistence |
 |---|---|
 | [![Insert](screenshots/task5_mongodb_insert.png)](screenshots/task5_mongodb_insert.png) | [![Persistence](screenshots/task5_mongodb_persistence.png)](screenshots/task5_mongodb_persistence.png) |
 
 ---
 
-### Task 6: Inspect and Clean Up Docker Volumes
+### 🟥 Task 6: Inspect and Clean Up Volumes
 
-**What I did:** Found where Docker stores volume data on the host, inspected `shared-data` and `mongo-data`, checked dependencies, removed `shared-data`, and pruned unused anonymous volumes.
+**What I did:** Found the host path of each volume, inspected files, checked dependencies, removed `shared-data`, and pruned unused anonymous volumes.
 
-**Key commands:**
 ```bash
 docker volume inspect shared-data
-sudo ls /var/lib/docker/volumes/shared-data/_data     # message.txt
-docker volume inspect mongo-data
-sudo ls /var/lib/docker/volumes/mongo-data/_data      # WiredTiger, journal, storage.bson ...
-docker ps -a --filter volume=shared-data              # no containers listed
+sudo ls /var/lib/docker/volumes/shared-data/_data      # message.txt
+sudo ls /var/lib/docker/volumes/mongo-data/_data       # WiredTiger, journal, storage.bson ...
+docker ps -a --filter volume=shared-data               # no containers
 docker volume rm shared-data
-docker volume ls --filter dangling=true
-docker volume prune                                   # y, 5 anonymous volumes, 249.1MB reclaimed
+docker volume prune                                    # y: 5 anonymous volumes, 249.1MB
 ```
 
-| Shared data inspect | MongoDB data inspect |
+| 📂 Shared data | 🍃 MongoDB data |
 |---|---|
 | [![Shared](screenshots/task6_shared_data_inspect.png)](screenshots/task6_shared_data_inspect.png) | [![Mongo](screenshots/task6_mongo_data_inspect.png)](screenshots/task6_mongo_data_inspect.png) |
 
-| Volume removal | Prune |
+| 🗑️ Volume removal | 🧹 Prune |
 |---|---|
 | [![Remove](screenshots/task6_volume_remove.png)](screenshots/task6_volume_remove.png) | [![Prune](screenshots/task6_volume_prune.png)](screenshots/task6_volume_prune.png) |
 
@@ -261,167 +266,102 @@ docker volume prune                                   # y, 5 anonymous volumes, 
 
 ## 🐞 Errors Faced and Solutions
 
-Every error below happened during the lab. Each one shows what caused it and how I fixed it. Click a section to expand it.
-
 <details>
-<summary><b>❌ Error 1: <code>Conflict. The container name "/container2" is already in use</code></b></summary>
+<summary>❌ <b>1. <code>Conflict: container name "/container2" is already in use</code></b></summary>
 
-**Where:** Task 1, when I ran the `container2` command a second time.
-
-**Cause:** Containers stay in the stopped state after `exit`. The name `container2` was still taken by the first run, so Docker refused to create a new container with that name.
-
-**Solution:**
-- The output from the first run was already correct, so I used that for the screenshot.
-- To run it again, remove the old container first:
-  ```bash
-  docker rm container2
-  docker run -it --name container2 --volumes-from container1 ubuntu /bin/bash
-  ```
-
-**Lesson:** Use `docker ps -a` to see stopped containers that still hold names.
+- **Where:** Task 1, running `container2` a second time.
+- **Cause:** Stopped containers keep their names until removed.
+- **Fix:** `docker rm container2`, then run it again.
+- **Lesson:** `docker ps -a` shows stopped containers that still hold names.
 
 </details>
 
 <details>
-<summary><b>❌ Error 2: <code>Conflict. The container name "/mongodb" is already in use</code></b></summary>
+<summary>❌ <b>2. <code>Conflict: container name "/mongodb" is already in use</code></b></summary>
 
-**Where:** Task 5, when starting the MongoDB container.
-
-**Cause:** A stopped MongoDB container from Lab 8 used the name `mongodb`. It had exited 47 hours earlier and held no ports.
-
-**Solution:**
-1. Checked the container first:
-   ```bash
-   docker ps -a --filter name=mongodb
-   ```
-2. I did **not** delete it, because it may hold data. Instead I renamed it:
-   ```bash
-   docker rename mongodb mongodb-lab8-old
-   ```
-3. The name `mongodb` was then free, so the Task 5 container started normally.
-
-**Lesson:** Renaming keeps old data safe while freeing the name. Deleting is a final decision and should come only after checking.
+- **Where:** Task 5.
+- **Cause:** A stopped MongoDB container from Lab 8 used the name.
+- **Fix:** Renamed it with `docker rename mongodb mongodb-lab8-old`, which kept its data.
+- **Lesson:** Rename when unsure. Deleting is permanent.
 
 </details>
 
 <details>
-<summary><b>❌ Error 3: Port 27017 conflict check</b></summary>
+<summary>❌ <b>3. Port 27017 availability</b></summary>
 
-**Where:** Task 5, before starting MongoDB.
-
-**Cause:** Port 27017 must be free on the host, otherwise MongoDB cannot be published there.
-
-**Solution:** I checked which container used the port:
-```bash
-docker ps --filter publish=27017
-```
-The list was empty, so the port was free.
-
-**Lesson:** Check ports with `docker ps --filter publish=PORT` before publishing them with `-p`.
+- **Where:** Task 5, before publishing the port.
+- **Fix:** `docker ps --filter publish=27017` returned nothing, so the port was free.
+- **Lesson:** Check ports before using `-p`.
 
 </details>
 
 <details>
-<summary><b>❌ Error 4: <code>docker: command not found</code> and <code>^[[200~</code> in the terminal</summary>
+<summary>❌ <b><code>docker: command not found</code> with <code>^[[200~</code> before the command</b></summary>
 
-**Where:** Task 2 and Task 4, after pasting commands.
-
-**Cause:** Pasting into the terminal sent extra escape characters (`^[[200~`) with the command. The shell read them as part of the command name, so it could not find `docker`.
-
-**Solution:** I typed the commands by hand instead of pasting them. Before taking a screenshot I also ran `clear` to remove the clutter.
-
-**Lesson:** When a command fails with an odd prefix, check the terminal for escape characters before blaming Docker.
+- **Where:** Tasks 2 and 4.
+- **Cause:** Pasting into the terminal added escape characters, so the shell read a broken command name.
+- **Fix:** Typed the commands by hand, then ran `clear` before screenshots.
+- **Lesson:** Check for stray characters before blaming Docker.
 
 </details>
 
 <details>
-<summary><b>❌ Error 5: <code>^[[2~</code> characters in nano while writing the Dockerfile</summary>
+<summary>❌ <b><code>^[[2~</code> characters inside nano</b></summary>
 
-**Where:** Task 1, while creating the Dockerfile with `nano`.
-
-**Cause:** The Insert and Delete keys sent escape sequences into the editor's input.
-
-**Solution:** The file was still saved correctly. I checked it with `cat Dockerfile`, which printed the three correct lines, and built the image from it.
-
-**Lesson:** Always verify a file with `cat` after editing it. Don't trust the editor's screen alone.
+- **Where:** Task 1, writing the Dockerfile.
+- **Cause:** The Insert and Delete keys sent escape sequences to the editor.
+- **Fix:** Checked the file with `cat Dockerfile`. The three lines were correct.
+- **Lesson:** Verify a file with `cat` after editing.
 
 </details>
 
 <details>
-<summary><b>❌ Error 6: <code>ls: cannot access '/root/host': No such file or directory</code></b></summary>
+<summary>❌ <b><code>ls: cannot access '/root/host'</code></b></summary>
 
-**Where:** Task 3, when I ran `ls ~/host` while still inside the container.
-
-**Cause:** Inside the container, `~` means `/root`, not the host's home folder. The `~/host` folder exists only on the host.
-
-**Solution:** I exited the container's shell with the detach keys, or stopped it, then ran the commands at the host prompt:
-```bash
-kiransiddique@ubuntu:~/DevOps/Labs/Lab09/task1$ ls ~/host
-```
-
-**Lesson:** Look at the prompt before running a command. `root@xxxx:/#` means you're inside a container. `kiransiddique@ubuntu:~$` means you're on the host.
+- **Where:** Task 3.
+- **Cause:** I ran `ls ~/host` inside the container, where `~` is `/root`.
+- **Fix:** Ran the command at the host prompt, `kiransiddique@ubuntu:~$`.
+- **Lesson:** `root@...:/#` means a container. `user@ubuntu:~$` means the host.
 
 </details>
 
 <details>
-<summary><b>❌ Error 7: Container stopped instead of detaching</b></summary>
+<summary>❌ <b>Container stopped instead of detaching</b></summary>
 
-**Where:** Task 3.
-
-**Cause:** I typed `exit` instead of pressing Ctrl+P then Ctrl+Q. `exit` stops the container, while detach keeps it running.
-
-**Solution:** The file was not lost, because a bind mount stores data in the host folder, not in the container. The file was still on the host. To continue working with the container, I can start it again with `docker start -ai hc`.
-
-**Lesson:**
-- `Ctrl+P` then `Ctrl+Q`: leave the container running.
-- `exit`: stop the container.
-- Bind-mounted data survives either way.
+- **Where:** Task 3.
+- **Cause:** I typed `exit`, which stops the container. Ctrl+P, Ctrl+Q detaches and keeps it running.
+- **Fix:** The file was safe on the host. The container can be restarted with `docker start -ai hc`.
+- **Lesson:** Bind-mounted data survives both `exit` and detach.
 
 </details>
 
 <details>
-<summary><b>❌ Error 8: <code>hello</code> not visible in the first named-volume read</summary>
+<summary>❌ <b><code>hello</code> not visible in the first read</b></summary>
 
-**Where:** Task 4.
-
-**Cause:** The read command ran, but its output was not captured clearly in the first screenshot. The paste had also added escape characters, so the command was not typed cleanly.
-
-**Solution:** I cleared the screen, typed the commands again, and checked the output:
-```bash
-docker run --rm -v shared-data:/data ubuntu cat /data/message.txt
-# hello
-```
-
-**Lesson:** Confirm the result on screen before taking a screenshot.
+- **Where:** Task 4.
+- **Cause:** The first run was not captured cleanly, and the paste had added escape characters.
+- **Fix:** Cleared the screen and ran the read again. The output was `hello`.
+- **Lesson:** Confirm the output on screen before taking the screenshot.
 
 </details>
 
 <details>
-<summary><b>❌ Error 9: Placeholder <code>CONTAINER_NAME</code> errors in the Task 6 screenshot</summary>
+<summary>❌ <b>Placeholder <code>CONTAINER_NAME</code> errors</b></summary>
 
-**Where:** Task 6, while checking dependent containers.
-
-**Cause:** I copied the placeholder from the lab instructions and ran it literally. Docker answered `No such container: CONTAINER_NAME`.
-
-**Solution:** Replace the placeholder with a real name, or skip the step if the check returns no containers. In my case, the dependency check returned an empty list, so no stop or remove was needed:
-```bash
-docker ps -a --filter volume=shared-data
-```
-
-**Lesson:** A placeholder in a command must be replaced before running it.
+- **Where:** Task 6 screenshot.
+- **Cause:** I ran the placeholder from the instructions without replacing it.
+- **Fix:** Used the real check, `docker ps -a --filter volume=shared-data`, which returned no containers.
+- **Lesson:** Replace placeholders before running commands.
 
 </details>
 
 <details>
-<summary><b>❌ Error 10: <code>No such volume</code> while checking <code>shared-data</code></summary>
+<summary>❌ <b><code>No such volume</code> after removal</b></summary>
 
-**Where:** Task 6, after the volume had already been removed.
-
-**Cause:** The error appeared because I checked for the volume after deleting it.
-
-**Solution:** This is expected. Use `docker volume ls` to confirm which volumes exist before and after removal.
-
-**Lesson:** Check the state before changing it, and check again afterwards to confirm the change.
+- **Where:** Task 6, after `shared-data` was deleted.
+- **Cause:** The volume no longer existed.
+- **Fix:** Expected result. Use `docker volume ls` before and after a change to confirm it.
+- **Lesson:** Check the state before and after a change.
 
 </details>
 
@@ -429,17 +369,14 @@ docker ps -a --filter volume=shared-data
 
 ## 💡 Key Takeaways
 
-- **Data lives outside the container.** Volumes, bind mounts, and named volumes all keep data alive when containers are stopped, removed, or replaced.
-- **Choose the right storage type.** Use anonymous volumes for throwaway data, named volumes for data you want to find later (like a database), and bind mounts when the host must read the files directly.
-- **Read the prompt.** `root@...:/#` and `user@ubuntu:~$` look similar but mean different things. Most of my mistakes came from running a command in the wrong place.
-- **Inspect before you delete.** `docker volume inspect`, `docker ps -a --filter volume=`, and `docker volume ls --filter dangling=true` told me what was safe to remove.
-- **Rename instead of delete when unsure.** This saved the Lab 8 MongoDB data.
-- **Verify, don't assume.** Running `cat` on the Dockerfile and reading the command output before taking screenshots caught problems early.
+- 🧱 **Data lives outside the container.** Volumes and bind mounts keep data when containers stop or are replaced.
+- 🎯 **Pick the right storage.** Anonymous volumes for throwaway data, named volumes for databases, bind mounts when the host needs the files.
+- 🖥️ **Read the prompt.** `root@...:/#` is inside a container. `user@ubuntu:~$` is the host.
+- 🔍 **Inspect before deleting.** `docker volume inspect`, `docker ps -a --filter volume=`, and `docker volume ls --filter dangling=true` show what is safe to remove.
+- 🏷️ **Rename instead of delete when unsure.** This saved the Lab 8 MongoDB data.
+- ✅ **Verify, don't assume.** `cat` the files and read the output before screenshots.
 
-### Security notes
-- The lab's MongoDB runs **without authentication** and publishes port 27017 to the host. Keep this port closed to the internet.
-- `--privileged` was given in the lab for Tasks 2 and 3, but these tasks do not need it. I would not use it outside the lab.
-- Remove the `-p 27017:27017` option, or stop the container, once the lab is complete.
+> ⚠️ **Security:** The lab's MongoDB has no authentication and publishes port 27017. Keep it closed to the internet, and remove `-p 27017:27017` when finished. `--privileged` was in the lab for Tasks 2 and 3, but these tasks don't need it.
 
 ---
 
@@ -447,11 +384,11 @@ docker ps -a --filter volume=shared-data
 
 ```
 Labs/Lab09/
-├── README.md                    ← this file
-├── Lab9_Solution.pdf            ← full solution report with captions
-├── task1/
-│   └── Dockerfile               ← Task 1 Dockerfile
-└── screenshots/
+├── 📄 README.md
+├── 📕 Lab9_Solution.pdf
+├── 🛠️ task1/
+│   └── 🐳 Dockerfile
+└── 🖼️ screenshots/
     ├── task1_image_build.png
     ├── task1_container1_write.png
     ├── task1_volume_inspect.png
@@ -471,6 +408,9 @@ Labs/Lab09/
 
 <div align="center">
 
-**Lab 09 completed · Kiran Siddique (2023-BCS-052) · DevOps CS-649**
+![Lab](https://img.shields.io/badge/Lab%2009-Completed-success?style=for-the-badge)
+![Made with](https://img.shields.io/badge/Made%20with-Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+
+**Kiran Siddique · 2023-BCS-052 · DevOps (CS-649)**
 
 </div>
