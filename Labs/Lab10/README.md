@@ -1,78 +1,160 @@
-# Lab 10: Build and Manage Multi-Container Applications with Docker Compose
+<div align="center">
 
-**Course:** DevOps (CS-649 Cloud DevOps) · **Instructor:** Sir Waqas Saleem · **Section:** A
-**Student:** Kiran Siddique · **Registration No.:** 2023-BCS-052 · **GitHub:** KiranSiddique
-**Repository path:** `DevOps/Labs/Lab10/`
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![Compose](https://img.shields.io/badge/Docker%20Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![Ubuntu](https://img.shields.io/badge/Ubuntu-E95420?style=for-the-badge&logo=ubuntu&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-DC382D?style=for-the-badge&logo=redis&logoColor=white)
+![NGINX](https://img.shields.io/badge/NGINX-009639?style=for-the-badge&logo=nginx&logoColor=white)
+![WordPress](https://img.shields.io/badge/WordPress-21759B?style=for-the-badge&logo=wordpress&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
 
----
+# 🧩 Lab 10: Multi-Container Applications with Docker Compose
 
-## Table of Contents
+![Status](https://img.shields.io/badge/Status-Completed-brightgreen?style=flat-square)
+![Tasks](https://img.shields.io/badge/Tasks-7%2F7-blue?style=flat-square)
+![Screenshots](https://img.shields.io/badge/Screenshots-25-orange?style=flat-square)
+![Course](https://img.shields.io/badge/Course-DevOps%20CS--649-purple?style=flat-square)
 
-1. [Overview](#overview)
-2. [Environment](#environment)
-3. [Concepts](#concepts)
-4. [Task Walkthrough](#task-walkthrough)
-   - [Task 1: NGINX and Ubuntu with Compose](#task-1-nginx-and-ubuntu-with-compose)
-   - [Task 2: Flask with Compose](#task-2-flask-with-compose)
-   - [Task 3: Compose Watch](#task-3-compose-watch)
-   - [Task 4: Flask and Redis visit counter](#task-4-flask-and-redis-visit-counter)
-   - [Task 5: include with two Compose files](#task-5-include-with-two-compose-files)
-   - [Task 6: WordPress and MariaDB](#task-6-wordpress-and-mariadb)
-   - [Task 7: Node.js app with MongoDB and Mongo Express](#task-7-nodejs-app-with-mongodb-and-mongo-express)
-5. [Screenshots](#screenshots)
-6. [Folder Structure](#folder-structure)
-7. [Cleanup and Ports](#cleanup-and-ports)
+**Student:** Kiran Siddique · **Reg No.:** 2023-BCS-052 · **GitHub:** KiranSiddique · **Section:** A
+**Instructor:** Sir Waqas Saleem · **Path:** `DevOps/Labs/Lab10/`
 
----
-
-## Overview
-
-This lab uses Docker Compose to define, run, and manage multi-container applications from a single file. Each task adds one idea:
-
-| Task | Topic | Key Compose feature |
-|---|---|---|
-| 1 | Ubuntu and NGINX on one network | `services`, `container_name`, `ports`, `tty`, `command` |
-| 2 | Build and run a Flask image | `build`, `ports` |
-| 3 | Sync code changes into a running container | `develop: watch` (`docker compose up --watch`) |
-| 4 | Count page visits with Redis | `depends_on`, service name as hostname |
-| 5 | Split configuration across files | `include` |
-| 6 | WordPress backed by MariaDB | named volumes, `restart`, `down -v` |
-| 7 | Node.js profile app with MongoDB and Mongo Express | Git branch clone, `up --build`, `logs` |
+</div>
 
 ---
 
-## Environment
+## 🗺️ Contents
+
+- [🎯 Overview](#-overview)
+- [🖥️ Environment](#️-environment)
+- [🧰 Tools and Technologies](#-tools-and-technologies)
+- [🧠 Concepts Learned](#-concepts-learned)
+- [📸 Task Walkthrough](#-task-walkthrough)
+- [🐞 Errors Faced and Solutions](#-errors-faced-and-solutions)
+- [💡 Key Takeaways](#-key-takeaways)
+- [📁 Folder Structure](#-folder-structure)
+
+---
+
+## 🎯 Overview
+
+This lab uses **Docker Compose** to define and run multi-container applications from one file. Each task adds one idea, from a two-service network to a full Node.js app with a database.
+
+**Progress:** `██████████████████████` **100%** (7 of 7 tasks)
+
+| Task | Topic | Key Compose feature | Status |
+|:---:|---|---|:---:|
+| 1 | Ubuntu and NGINX on one network | `services`, `container_name`, `ports` | ✅ |
+| 2 | Build and run a Flask image | `build`, `ports` | ✅ |
+| 3 | Live code sync into a running container | `develop: watch` | ✅ |
+| 4 | Visit counter with Redis | `depends_on`, service name as hostname | ✅ |
+| 5 | Split configuration across two files | `include` | ✅ |
+| 6 | WordPress backed by MariaDB | named volumes, `down -v` | ✅ |
+| 7 | Node.js app with MongoDB and Mongo Express | Git branch clone, `up --build`, `logs` | ✅ |
+
+---
+
+## 🖥️ Environment
 
 | Item | Value |
 |---|---|
-| Server | Ubuntu server (accessed over SSH from Windows) |
-| User | `kiransiddique` |
-| Hostname | `ubuntu` |
+| Server | Ubuntu server, accessed over SSH from Windows |
+| User / Host | `kiransiddique` / `ubuntu` |
 | IP address | `192.168.232.131` |
 | Working directory | `~/DevOps/Labs/Lab10/TaskN` |
-| Ports used | 9000 (NGINX), 8000 (Flask), 80 (WordPress), 8080 (Mongo Express), 3000 (Node.js app), 27017 (MongoDB) |
+| Ports | 🟢 9000 NGINX · 🔵 8000 Flask · 🟠 80 WordPress · 🟣 8080 Mongo Express · 🟡 3000 Node.js · ⚫ 27017 MongoDB |
 
 ---
 
-## Concepts
+## 🧰 Tools and Technologies
 
-- **Services.** Each entry under `services:` is one container. Compose gives every service a hostname equal to its name, so `nginx`, `redis`, `db`, and `mongodb` are reachable from other containers on the same project network.
-- **Container names and published ports.** `container_name` fixes the name. `ports: "9000:80"` maps host port 9000 to container port 80.
-- **Build.** `build: .` tells Compose to build the image from the Dockerfile in the same folder.
-- **Watch.** `develop: watch` with `action: sync` copies changed files into the running container, so the Flask debug reloader picks up the change without a rebuild.
-- **Dependencies.** `depends_on` starts Redis (or the database) before the web service.
-- **include.** The `include:` key loads another Compose file into the same project, so one file can hold shared infrastructure.
-- **Volumes.** Named volumes such as `db_data` and `wp_data` keep data after containers stop. `docker compose down -v` removes them.
+| Tool | Purpose in this lab | Task |
+|---|---|:---:|
+| ![Docker](https://img.shields.io/badge/-Docker-2496ED?logo=docker&logoColor=white) | Containers, images, networks | 1–7 |
+| ![Compose](https://img.shields.io/badge/-Compose%20v2-2496ED?logo=docker&logoColor=white) | Multi-service projects (`compose.yaml`) | 1–7 |
+| ![Ubuntu](https://img.shields.io/badge/-Ubuntu-E95420?logo=ubuntu&logoColor=white) | Host server and `ubuntu` base image | 1 |
+| ![NGINX](https://img.shields.io/badge/-NGINX-009639?logo=nginx&logoColor=white) | Web server reached by name and port | 1 |
+| ![Python](https://img.shields.io/badge/-Python%203.10-3776AB?logo=python&logoColor=white) | Flask app runtime (`python:3.10-alpine`) | 2–5 |
+| ![Flask](https://img.shields.io/badge/-Flask-000000?logo=flask&logoColor=white) | Web framework for the counter app | 2–5 |
+| ![Redis](https://img.shields.io/badge/-Redis-DC382D?logo=redis&logoColor=white) | In-memory store for `INCR` counter | 4–5 |
+| ![MariaDB](https://img.shields.io/badge/-MariaDB-003545?logo=mariadb&logoColor=white) | Database behind WordPress | 6 |
+| ![WordPress](https://img.shields.io/badge/-WordPress-21759B?logo=wordpress&logoColor=white) | CMS installed in the browser | 6 |
+| ![Node.js](https://img.shields.io/badge/-Node.js-339933?logo=nodedotjs&logoColor=white) | Profile app (staging branch) | 7 |
+| ![MongoDB](https://img.shields.io/badge/-MongoDB-47A248?logo=mongodb&logoColor=white) | Document database for the app | 7 |
+| ![Mongo Express](https://img.shields.io/badge/-Mongo%20Express-47A248?logo=mongodb&logoColor=white) | Web admin UI for MongoDB | 7 |
+| ![Git](https://img.shields.io/badge/-Git-F05032?logo=git&logoColor=white) | Clone one branch with `--single-branch` | 7 |
+| ![Linux](https://img.shields.io/badge/-Linux%20CLI-FCC624?logo=linux&logoColor=black) | `ls`, `cat`, `mkdir`, `cp`, `nano` | 1–7 |
+| ![VMware](https://img.shields.io/badge/-VMware-607078?logo=vmware&logoColor=white) | Ubuntu VM in VMware Workstation | Setup |
+| ![GitHub](https://img.shields.io/badge/-GitHub-181717?logo=github&logoColor=white) | Repository `DevOps`, folder `Labs/Lab10` | Submission |
+
+### 🔧 Compose features used
+
+| Feature | Example | Why |
+|---|---|---|
+| 🧱 Services | `services: web:` | One block per container |
+| 🏷️ Container name | `container_name: nginx_container` | Fixed, predictable name |
+| 🔌 Port mapping | `"8000:5000"` | Host port to container port |
+| 🛠️ Build | `build: .` | Build the image from the Dockerfile |
+| 👀 Watch | `develop: watch` + `action: sync` | Live code sync, no rebuild |
+| 🔗 Dependency | `depends_on: - redis` | Start Redis first |
+| 📥 Include | `include: - infra.yaml` | Load another file into the project |
+| 💾 Named volume | `db_data:/var/lib/mysql` | Data survives container removal |
+| 📜 Logs | `docker compose logs --tail 5` | Check service output |
+| 🧹 Cleanup | `docker compose down -v` | Remove containers, network, volumes |
 
 ---
 
-## Task Walkthrough
+## 🧠 Concepts Learned
 
-### Task 1: NGINX and Ubuntu with Compose
+<details open>
+<summary><b>🟦 1. Services talk by name</b></summary>
 
-**Goal:** Start an Ubuntu container and an NGINX container together, reach NGINX by its container name from Ubuntu, and open NGINX in the browser on port 9000.
+Compose puts every service on one network and gives it a hostname equal to its service name. Flask reached Redis at `redis:6379`, and WordPress reached MariaDB at `db`. No IP addresses were needed.
 
-**Compose file (`Task1/compose.yaml`):**
+</details>
+
+<details open>
+<summary><b>🟩 2. Ports: host and container</b></summary>
+
+`"9000:80"` means host port 9000 forwards to port 80 inside the container. The browser uses the host port; containers use each other's internal ports.
+
+</details>
+
+<details open>
+<summary><b>🟨 3. Watch vs rebuild</b></summary>
+
+With `develop: watch`, editing `app.py` synced the file into `/code`, and Flask's debug reloader picked up the change. Watch prints `Syncing service "web" after 1 changes were detected`.
+
+</details>
+
+<details open>
+<summary><b>🟧 4. include keeps files small</b></summary>
+
+`infra.yaml` defines only Redis. `compose.yaml` includes it and defines Flask, so one `docker compose up` runs both as one project.
+
+</details>
+
+<details open>
+<summary><b>🟥 5. Data outlives containers</b></summary>
+
+Named volumes keep the database and WordPress files after containers stop. `down -v` deletes them, which is why the WordPress dashboard was captured before cleanup.
+
+</details>
+
+<details open>
+<summary><b>🟪 6. Git branches for deployment</b></summary>
+
+`git clone --branch staging --single-branch` downloads only the staging branch, so the Node.js app matches the environment the lab asks for.
+
+</details>
+
+---
+
+## 📸 Task Walkthrough
+
+### 🟦 Task 1: NGINX and Ubuntu with Compose
+
 ```yaml
 services:
   ubuntu:
@@ -80,7 +162,6 @@ services:
     container_name: ubuntu_container
     tty: true
     command: ["sleep", "infinity"]
-
   nginx:
     image: nginx:latest
     container_name: nginx_container
@@ -88,384 +169,342 @@ services:
       - "9000:80"
 ```
 
-**Steps:**
-```bash
-cd ~/DevOps/Labs/Lab10/Task1
-docker compose up                       # terminal 1, keep open
-docker compose ps                       # terminal 2
-docker exec -it ubuntu_container /bin/bash
-apt update && apt install -y iputils-ping curl
-curl http://nginx_container             # shows the NGINX HTML page
-ping nginx_container                    # Ctrl+C after a few replies
-# Ctrl+P, Ctrl+Q to detach
-```
-Browser: `http://192.168.232.131:9000` shows the NGINX welcome page.
+- **Inside Ubuntu:** `curl http://nginx_container` returned the NGINX HTML, and `ping nginx_container` got replies with 0% loss.
+- **Browser:** `http://192.168.232.131:9000` showed the Welcome to nginx! page.
 
-**What it proves:** `ubuntu_container` reaches `nginx_container` by name on the Compose network. The browser reaches the same service through the published port.
+| Compose file | Ports and services running |
+|---|---|
+| [![compose.yaml](screenshots/task1_compose_yaml.png)](screenshots/task1_compose_yaml.png) | [![ps](screenshots/task1_compose_ps.png)](screenshots/task1_compose_ps.png) |
 
-**Cleanup:** `Ctrl+C` in terminal 1, then `docker compose down`.
+| curl from Ubuntu | ping by name |
+|---|---|
+| [![curl](screenshots/task1_nginx_curl.png)](screenshots/task1_nginx_curl.png) | [![ping](screenshots/task1_nginx_ping.png)](screenshots/task1_nginx_ping.png) |
 
-**Screenshots:** `task1_compose_yaml.png`, `task1_compose_ps.png`, `task1_nginx_curl.png`, `task1_nginx_ping.png`, `task1_nginx_webpage.png`
+| Browser on port 9000 |
+|---|
+| [![web](screenshots/task1_nginx_webpage.png)](screenshots/task1_nginx_webpage.png) |
 
 ---
 
-### Task 2: Flask with Compose
+### 🟩 Task 2: Flask with Compose
 
-**Goal:** Build a Flask image from a Dockerfile and publish it on port 8000.
+`app.py` returns `Flask inside Docker!!`. The Dockerfile uses `python:3.10-alpine` and runs `flask run --debug`.
 
-**Files:** `Task2/app.py`, `Task2/requirements.txt`, `Task2/Dockerfile`, `Task2/compose.yaml`
-
-`app.py` returns `Flask inside Docker!!` on `/`. The Dockerfile uses `python:3.10-alpine`, installs Flask, and runs `flask run --debug`.
-
-```dockerfile
-FROM python:3.10-alpine
-WORKDIR /code
-ENV FLASK_APP=app.py
-ENV FLASK_RUN_HOST=0.0.0.0
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY . .
-EXPOSE 5000
-CMD ["flask", "run", "--debug"]
-```
-
-```yaml
-services:
-  web:
-    build: .
-    ports:
-      - "8000:5000"
-```
-
-**Steps:**
 ```bash
 cd ~/DevOps/Labs/Lab10/Task2
 docker compose up -d
 docker compose ps
-```
-Browser: `http://192.168.232.131:8000` shows `Flask inside Docker!!`.
-```bash
 docker compose down
 ```
 
-**What it proves:** Compose builds the image, starts the container, and maps host port 8000 to container port 5000.
+| Service running (8000→5000) | Page on port 8000 |
+|---|---|
+| [![ps](screenshots/task2_compose_ps.png)](screenshots/task2_compose_ps.png) | [![web](screenshots/task2_flask_webpage.png)](screenshots/task2_flask_webpage.png) |
 
-**Screenshots:** `task2_compose_ps.png`, `task2_flask_webpage.png`, `task2_compose_down.png`
+[![down](screenshots/task2_compose_down.png)](screenshots/task2_compose_down.png)
 
 ---
 
-### Task 3: Compose Watch
-
-**Goal:** Edit `app.py` and see the change in the running container without rebuilding.
-
-**Setup:** Copy the Task 2 files into `Task3/`, then change `compose.yaml` to add the watch rule:
+### 🟨 Task 3: Compose Watch
 
 ```yaml
-services:
-  web:
-    build: .
-    ports:
-      - "8000:5000"
-    develop:
-      watch:
-        - action: sync
-          path: .
-          target: /code
+develop:
+  watch:
+    - action: sync
+      path: .
+      target: /code
 ```
 
-**Steps:**
-```bash
-cd ~/DevOps/Labs/Lab10/Task3
-docker compose up --watch
-```
-Change the return text in `app.py` to `Flask updated with Compose Watch!` and save. Watch prints `Syncing service "web" after 1 changes were detected`, and Flask reloads from `/code/app.py`. Refresh `http://192.168.232.131:8000`.
-```bash
-docker compose down
-```
+I changed the return text to `Flask updated with Compose Watch!`. Watch synced `/code/app.py` and Flask reloaded.
 
-**What it proves:** Watch syncs the edited file into `/code` and the Flask debug reloader serves the new text.
-
-**Screenshots:** `task3_compose_watch.png`, `task3_flask_updated_page.png`
+| Watch output | Updated page |
+|---|---|
+| [![watch](screenshots/task3_compose_watch.png)](screenshots/task3_compose_watch.png) | [![updated](screenshots/task3_flask_updated_page.png)](screenshots/task3_flask_updated_page.png) |
 
 ---
 
-### Task 4: Flask and Redis visit counter
-
-**Goal:** Connect Flask to Redis and increment a counter on every request.
-
-**Files:** `Task4/app.py`, `Task4/requirements.txt` (`flask` and `redis` on separate lines), `Task4/Dockerfile`, `Task4/compose.yaml`
+### 🟥 Task 4: Flask and Redis visit counter
 
 ```python
-from flask import Flask
-import redis
-
-app = Flask(__name__)
 cache = redis.Redis(host='redis', port=6379)
-
-@app.route('/')
-def hello():
-    count = cache.incr('hits')
-    return f'Hello! You have visited this page {count} times.\n'
+count = cache.incr('hits')
 ```
 
-```yaml
-services:
-  web:
-    build: .
-    ports:
-      - "8000:5000"
-    depends_on:
-      - redis
+`INCR` created `hits` at 1 and increased it on every refresh. `depends_on: - redis` starts Redis first.
 
-  redis:
-    image: redis:alpine
-```
+| Services running | First visit |
+|---|---|
+| [![ps](screenshots/task4_compose_ps.png)](screenshots/task4_compose_ps.png) | [![first](screenshots/task4_counter_first_visit.png)](screenshots/task4_counter_first_visit.png) |
 
-The hostname `redis` in `app.py` works because Compose names the service `redis` on the project network. `INCR` creates the key `hits` at 1 and increases it on each request.
-
-**Steps:**
-```bash
-cd ~/DevOps/Labs/Lab10/Task4
-docker compose up -d
-docker compose ps
-```
-Browser: `http://192.168.232.131:8000` shows `visited this page 1 times`. Refresh two or three times and the number rises.
-```bash
-docker compose down
-```
-
-**Screenshots:** `task4_compose_ps.png`, `task4_counter_first_visit.png`, `task4_counter_after_refresh.png`, `task4_compose_down.png`
+| After refresh | Stop |
+|---|---|
+| [![refresh](screenshots/task4_counter_after_refresh.png)](screenshots/task4_counter_after_refresh.png) | [![down](screenshots/task4_compose_down.png)](screenshots/task4_compose_down.png) |
 
 ---
 
-### Task 5: include with two Compose files
+### 🟪 Task 5: include with two Compose files
 
-**Goal:** Move Redis into its own file and load it with `include`.
+- `infra.yaml`: Redis only.
+- `compose.yaml`: `include: - infra.yaml`, plus the Flask `web` service.
 
-**Files:**
-- `Task5/infra.yaml` defines `redis` only.
-- `Task5/compose.yaml` includes `infra.yaml` and defines `web`.
+| Both files | Counter with include |
+|---|---|
+| [![files](screenshots/task5_compose_files.png)](screenshots/task5_compose_files.png) | [![counter](screenshots/task5_counter_page.png)](screenshots/task5_counter_page.png) |
 
-```yaml
-# infra.yaml
-services:
-  redis:
-    image: redis:alpine
-```
-
-```yaml
-# compose.yaml
-include:
-  - infra.yaml
-
-services:
-  web:
-    build: .
-    ports:
-      - "8000:5000"
-    depends_on:
-      - redis
-```
-
-**Steps:**
-```bash
-cd ~/DevOps/Labs/Lab10/Task5
-ls
-cat infra.yaml
-cat compose.yaml
-docker compose up -d
-```
-Browser: `http://192.168.232.131:8000` and refresh to see the counter increase.
-```bash
-docker compose down
-```
-
-**What it proves:** One project runs both services. `web` depends on `redis`, even though Redis is defined in another file.
-
-**Screenshots:** `task5_compose_files.png`, `task5_counter_page.png`, `task5_compose_down.png`
+[![down](screenshots/task5_compose_down.png)](screenshots/task5_compose_down.png)
 
 ---
 
-### Task 6: WordPress and MariaDB
+### 🟧 Task 6: WordPress and MariaDB
 
-**Goal:** Run WordPress with a MariaDB database, each with its own named volume.
-
-**Compose file (`Task6/compose.yaml`):**
 ```yaml
-services:
-  db:
-    image: mariadb:10.6.4-focal
-    command: --default-authentication-plugin=mysql_native_password
-    restart: always
-    volumes:
-      - db_data:/var/lib/mysql
-    environment:
-      MYSQL_ROOT_PASSWORD: somewordpress
-      MYSQL_DATABASE: wordpress
-      MYSQL_USER: wordpress
-      MYSQL_PASSWORD: wordpress
-    expose:
-      - "3306"
-      - "33060"
-
-  wordpress:
-    image: wordpress:latest
-    restart: always
-    ports:
-      - "80:80"
-    volumes:
-      - wp_data:/var/www/html
-    environment:
-      WORDPRESS_DB_HOST: db
-      WORDPRESS_DB_USER: wordpress
-      WORDPRESS_DB_PASSWORD: wordpress
-      WORDPRESS_DB_NAME: wordpress
-
-volumes:
-  db_data:
-  wp_data:
+db:
+  image: mariadb:10.6.4-focal
+  volumes:
+    - db_data:/var/lib/mysql
+wordpress:
+  image: wordpress:latest
+  ports:
+    - "80:80"
+  volumes:
+    - wp_data:/var/www/html
 ```
 
-**Steps:**
-```bash
-cd ~/DevOps/Labs/Lab10/Task6
-docker compose up -d
-docker compose ps
-```
-Browser: `http://192.168.232.131/`. Choose a language, complete the installer with my own admin username and password, then log in to the dashboard. The password is not shown in the screenshot.
-```bash
-docker compose down -v
-```
+WordPress reached MariaDB at host `db`. I completed the installer with my own admin login (the password is not in the screenshot), then ran `docker compose down -v`, which removed both volumes.
 
-**What it proves:** WordPress reaches MariaDB at the hostname `db`. `down -v` removes the containers and both named volumes, so the site and database are deleted with the project.
+| Services running | WordPress dashboard |
+|---|---|
+| [![ps](screenshots/task6_compose_ps.png)](screenshots/task6_compose_ps.png) | [![dash](screenshots/task6_wordpress_dashboard.png)](screenshots/task6_wordpress_dashboard.png) |
 
-**Screenshots:** `task6_compose_ps.png`, `task6_wordpress_dashboard.png`, `task6_compose_down_volumes.png`
+[![volumes](screenshots/task6_compose_down_volumes.png)](screenshots/task6_compose_down_volumes.png)
 
 ---
 
-### Task 7: Node.js app with MongoDB and Mongo Express
+### 🟫 Task 7: Node.js app with MongoDB and Mongo Express
 
-> **Status:** Task 7 screenshots are pending and not yet included in this submission.
-
-**Goal:** Clone the `staging` branch of the Node.js profile app, then run the app, MongoDB, and Mongo Express together from its Compose file.
-
-**Steps:**
 ```bash
 git clone --branch staging --single-branch https://github.com/WaqasSaleem97/nodejs-app.git ~/nodejs-app-staging
 cd ~/nodejs-app-staging
 docker compose up -d --build
 docker compose ps
-```
-
-Browser checks:
-- Mongo Express: `http://192.168.232.131:8080`, login `admin` / `pass`.
-- Profile app: `http://192.168.232.131:3000`.
-
-Logs and cleanup:
-```bash
-docker compose logs
+docker compose logs --tail 5
 docker compose down -v
 ```
 
-`down -v` also removes the project's `mongo-data` volume.
+- **Services:** `my-app` (port 3000), `mongo` (27017), `mongo-express` (8080), all `Up`.
+- **Mongo Express:** `http://192.168.232.131:8080`, login `admin` / `pass`, lists the `admin`, `config`, and `local` databases.
+- **Profile app:** `http://192.168.232.131:3000` shows the user profile page.
+- **Logs:** `my-app | app listening on port 3000!`.
+- **Cleanup:** `down -v` removed the containers, the project network, and the `nodejs-app-staging_mongo-data` volume.
 
-**Screenshots:** `task7_mongo_express_webpage.png`, `task7_profile_webpage.png`, `task7_compose_ps.png`, `task7_compose_logs.png`, `task7_compose_down_volumes.png`
-
----
-
-## Screenshots
-
-Screenshots are taken from the Ubuntu terminal and the Windows browser.
-
-| Rule | How it was done |
+| Services running | Mongo Express |
 |---|---|
-| Terminal evidence | The `kiransiddique@ubuntu:~/...$` prompt is visible with the command and its output. |
-| Browser evidence | The browser address bar shows the URL with its port, and the Ubuntu terminal prompt is visible beside the page. |
-| Passwords | The WordPress admin password and any secrets are kept out of frame. |
-| Names | Files use the exact lowercase names from the lab, saved in `Labs/Lab10/screenshots/`. |
+| [![ps](screenshots/task7_compose_ps.png)](screenshots/task7_compose_ps.png) | [![me](screenshots/task7_mongo_express_webpage.png)](screenshots/task7_mongo_express_webpage.png) |
+
+| Profile app | Logs |
+|---|---|
+| [![profile](screenshots/task7_profile_webpage.png)](screenshots/task7_profile_webpage.png) | [![logs](screenshots/task7_compose_logs.png)](screenshots/task7_compose_logs.png) |
+
+[![down](screenshots/task7_compose_down_volumes.png)](screenshots/task7_compose_down_volumes.png)
 
 ---
 
-## Folder Structure
+## 🐞 Errors Faced and Solutions
 
-```
-Labs/Lab10/
-├── README.md
-├── Lab10_Solution.pdf
-├── Task1/
-│   └── compose.yaml
-├── Task2/
-│   ├── app.py
-│   ├── requirements.txt
-│   ├── Dockerfile
-│   └── compose.yaml
-├── Task3/
-│   ├── app.py
-│   ├── requirements.txt
-│   ├── Dockerfile
-│   └── compose.yaml
-├── Task4/
-│   ├── app.py
-│   ├── requirements.txt
-│   ├── Dockerfile
-│   └── compose.yaml
-├── Task5/
-│   ├── app.py
-│   ├── requirements.txt
-│   ├── Dockerfile
-│   ├── infra.yaml
-│   └── compose.yaml
-├── Task6/
-│   └── compose.yaml
-└── screenshots/
-    ├── task1_compose_yaml.png
-    ├── task1_compose_ps.png
-    ├── task1_nginx_curl.png
-    ├── task1_nginx_ping.png
-    ├── task1_nginx_webpage.png
-    ├── task2_compose_ps.png
-    ├── task2_flask_webpage.png
-    ├── task2_compose_down.png
-    ├── task3_compose_watch.png
-    ├── task3_flask_updated_page.png
-    ├── task4_compose_ps.png
-    ├── task4_counter_first_visit.png
-    ├── task4_counter_after_refresh.png
-    ├── task4_compose_down.png
-    ├── task5_compose_files.png
-    ├── task5_counter_page.png
-    ├── task5_compose_down.png
-    ├── task6_compose_ps.png
-    ├── task6_wordpress_dashboard.png
-    ├── task6_compose_down_volumes.png
-    ├── task7_mongo_express_webpage.png
-    ├── task7_profile_webpage.png
-    ├── task7_compose_ps.png
-    ├── task7_compose_logs.png
-    └── task7_compose_down_volumes.png
-```
+<details>
+<summary>❌ <b>1. Pasted commands added <code>^[[2~</code> and failed</b></summary>
+
+- **Where:** Tasks 1 to 6, whenever a command was pasted into the terminal.
+- **Cause:** Paste added escape characters, so commands ran with broken text (`nano: command not found`, `unknown docker command`).
+- **Fix:** Type commands by hand, run `clear` before each screenshot.
+- **Lesson:** Read the command before pressing Enter.
+
+</details>
+
+<details>
+<summary>❌ <b>2. Compose file saved with a corrupted name</b></summary>
+
+- **Where:** Task 5.
+- **Cause:** A paste put `^[[2~` into the filename, creating `compose.yaml$'\033''[2~`. `docker compose up` then reported `no configuration file provided`.
+- **Fix:** `rm -f compose.yaml*`, then `nano compose.yaml` and type the content again.
+- **Lesson:** Run `ls` after creating files to check names.
+
+</details>
+
+<details>
+<summary>❌ <b>3. Two packages on one line in requirements.txt</b></summary>
+
+- **Where:** Task 4.
+- **Cause:** `flask redis` was typed on a single line. pip reads that as one package name, so the build fails.
+- **Fix:** One package per line: `flask` and `redis`.
+- **Lesson:** Check requirements files with `cat` before building.
+
+</details>
+
+<details>
+<summary>❌ <b>4. Conflict: container name already in use</b></summary>
+
+- **Where:** Task 1 (`container2`) and Task 5 (`mongodb` from Lab 8).
+- **Cause:** Stopped containers keep their names until removed.
+- **Fix:** Run `docker rm container2` before reusing the name. Rename old data-holding containers instead of deleting them.
+- **Lesson:** `docker ps -a` shows stopped containers too.
+
+</details>
+
+<details>
+<summary>❌ <b>5. Ports still in use from the previous task</b></summary>
+
+- **Where:** Tasks 2 to 5, all using port 8000.
+- **Cause:** The previous task's service was still running.
+- **Fix:** Run `docker compose down` in the old folder before starting the next one.
+- **Lesson:** Only one task should hold a port at a time.
+
+</details>
+
+<details>
+<summary>❌ <b>6. Commands run in the wrong folder</b></summary>
+
+- **Where:** Task 7, when the clone had not finished.
+- **Cause:** `cd ~/nodejs-app-staging` failed because the folder did not exist yet, so `docker compose` ran with no compose file.
+- **Fix:** Confirm the clone finished (`Receiving objects: 100%` and the prompt returned), then `cd` into the folder and check with `ls`.
+- **Lesson:** Check the folder before running a Compose command.
+
+</details>
+
+<details>
+<summary>❌ <b>7. Disk space was almost full</b></summary>
+
+- **Where:** Task 7, before building.
+- **Cause:** Unused Docker images and build cache took most of the free space.
+- **Fix:** Checked usage with `docker system df`, then removed unused images and build cache with `docker image prune -a` and `docker builder prune -a`. Running containers and named volumes were not touched.
+- **Lesson:** Run `docker system df` before large builds.
+
+</details>
+
+<details>
+<summary>❌ <b>8. Mongo Express showed no data at first</b></summary>
+
+- **Where:** Task 7.
+- **Cause:** Mongo Express starts before MongoDB is ready, so early requests can fail.
+- **Fix:** Wait a few seconds, then refresh. The logs show Mongo Express connecting to `mongodb` once MongoDB is up.
+- **Lesson:** Check `docker compose logs` when a page does not load.
+
+</details>
 
 ---
 
-## Cleanup and Ports
+## 💡 Key Takeaways
 
-Each task ends with `docker compose down`. Task 6 and Task 7 use `down -v`, which also removes volumes.
+- 🧭 **One file, many services.** `compose.yaml` describes the whole app, so one command starts and stops it.
+- 🏷️ **Service names are hostnames.** Use `redis`, `db`, and `mongodb` in code instead of IP addresses.
+- 🔁 **Watch saves time.** Syncing a code change is faster than rebuilding the image.
+- 📦 **include keeps configuration clean.** Shared infrastructure can live in its own file.
+- 💾 **Volumes hold the data.** Use `down` to keep it and `down -v` only when you are finished.
+- 🔍 **Check before you remove.** `ps`, `logs`, and `docker system df` show what is running and what is taking space.
 
-| Port | Used by | Task |
-|---|---|---|
-| 9000 | NGINX | 1 |
-| 8000 | Flask web (Tasks 2 to 5) | 2 to 5 |
-| 80 | WordPress | 6 |
-| 8080 | Mongo Express | 7 |
-| 3000 | Node.js profile app | 7 |
-| 27017 | MongoDB | 7 |
+> ⚠️ **Security:** The lab's MongoDB and Mongo Express use simple credentials and publish ports to the host. Keep those ports closed to the internet, and stop the project when finished.
 
-Only one task should hold port 8000 at a time, so run `docker compose down` before starting the next Flask task.
+---
+
+## 📁 Folder Structure
+
+```
+DevOps/
+└── Labs/
+    └── Lab10/
+        ├── README.md
+        ├── Lab10_Solution.pdf
+        │
+        ├── Task1/
+        │   └── compose.yaml
+        │
+        ├── Task2/
+        │   ├── app.py
+        │   ├── requirements.txt
+        │   ├── Dockerfile
+        │   └── compose.yaml
+        │
+        ├── Task3/
+        │   ├── app.py
+        │   ├── requirements.txt
+        │   ├── Dockerfile
+        │   └── compose.yaml
+        │
+        ├── Task4/
+        │   ├── app.py
+        │   ├── requirements.txt
+        │   ├── Dockerfile
+        │   └── compose.yaml
+        │
+        ├── Task5/
+        │   ├── app.py
+        │   ├── requirements.txt
+        │   ├── Dockerfile
+        │   ├── infra.yaml
+        │   └── compose.yaml
+        │
+        ├── Task6/
+        │   └── compose.yaml
+        │
+        └── screenshots/
+            ├── task1_compose_yaml.png
+            ├── task1_compose_ps.png
+            ├── task1_nginx_curl.png
+            ├── task1_nginx_ping.png
+            ├── task1_nginx_webpage.png
+            ├── task2_compose_ps.png
+            ├── task2_flask_webpage.png
+            ├── task2_compose_down.png
+            ├── task3_compose_watch.png
+            ├── task3_flask_updated_page.png
+            ├── task4_compose_ps.png
+            ├── task4_counter_first_visit.png
+            ├── task4_counter_after_refresh.png
+            ├── task4_compose_down.png
+            ├── task5_compose_files.png
+            ├── task5_counter_page.png
+            ├── task5_compose_down.png
+            ├── task6_compose_ps.png
+            ├── task6_wordpress_dashboard.png
+            ├── task6_compose_down_volumes.png
+            ├── task7_mongo_express_webpage.png
+            ├── task7_profile_webpage.png
+            ├── task7_compose_ps.png
+            ├── task7_compose_logs.png
+            └── task7_compose_down_volumes.png
+```
+
+### 🗂️ Files at a glance
+
+| Folder | Files | Purpose |
+|:---:|---|---|
+| 🛠️ `Task1` | `compose.yaml` | Ubuntu and NGINX services |
+| 🐍 `Task2` | `app.py`, `requirements.txt`, `Dockerfile`, `compose.yaml` | Flask image on port 8000 |
+| 👀 `Task3` | same four files, with `develop: watch` | Live code sync |
+| 🔴 `Task4` | same four files, plus Redis | Visit counter |
+| 🧩 `Task5` | `app.py`, `requirements.txt`, `Dockerfile`, `infra.yaml`, `compose.yaml` | Redis split with `include` |
+| 🌐 `Task6` | `compose.yaml` | WordPress and MariaDB |
+| 📕 Root | `README.md`, `Lab10_Solution.pdf` | Documentation and report |
+
+### 🖼️ Screenshots at a glance
+
+| Task | Count | What they show |
+|:---:|:---:|---|
+| 1 | 5 | Compose file, `ps`, `curl`, `ping`, NGINX page |
+| 2 | 3 | `ps`, Flask page, `down` |
+| 3 | 2 | Watch sync output, updated page |
+| 4 | 4 | `ps`, first visit, after refresh, `down` |
+| 5 | 3 | Both YAML files, counter, `down` |
+| 6 | 3 | `ps`, WordPress dashboard, `down -v` |
+| 7 | 5 | `ps`, Mongo Express, profile app, logs, `down -v` |
 
 ---
 
 <div align="center">
 
-**Lab 10 · Kiran Siddique · 2023-BCS-052 · DevOps (CS-649)**
+![Lab](https://img.shields.io/badge/Lab%2010-Completed-success?style=for-the-badge)
+![Made with](https://img.shields.io/badge/Made%20with-Docker%20Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+
+**Kiran Siddique · 2023-BCS-052 · DevOps (CS-649)**
 
 </div>
